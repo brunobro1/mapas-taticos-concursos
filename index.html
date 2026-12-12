@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagnóstico de 60s — Por Que Sua Nota Trava em Concursos (Cebraspe &amp; FGV)?</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --card: #101826;
+      --hover: #182336;
+      --bd: #203048;
+      --txt: #f1f5f9;
+      --mut: #94a3b8;
+      --acc: #10b981;
+      --acc2: #34d399;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #0f2920 0%, var(--bg) 55%);
+      color: var(--txt);
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 24px 16px 48px; line-height: 1.55;
+    }
+    .wrap { width: 100%; max-width: 680px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 13px; color: var(--mut); }
+    .badge { background: rgba(16,185,129,.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .track { width: 100%; height: 7px; background: #1a2434; border-radius: 999px; overflow: hidden; margin-bottom: 22px; }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width .35s ease; }
+    .card { background: var(--card); border: 1px solid var(--bd); border-radius: 18px; padding: 26px 22px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+    h1 { font-size: 25px; line-height: 1.25; margin-bottom: 12px; }
+    h2 { font-size: 20px; line-height: 1.3; margin-bottom: 12px; }
+    p.lead { color: var(--mut); font-size: 15px; margin-bottom: 18px; }
+    .hero-img { width: 100%; border-radius: 12px; margin-bottom: 18px; border: 1px solid var(--bd); display: block; }
+    .opts { display: grid; gap: 11px; margin-top: 14px; }
+    .opt {
+      width: 100%; text-align: left; background: #141f30; border: 1px solid var(--bd);
+      color: var(--txt); padding: 14px 16px; border-radius: 12px; font-size: 15px;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      transition: all .15s ease;
+    }
+    .opt:hover { background: var(--hover); border-color: var(--acc); transform: translateY(-1px); }
+    .btn {
+      display: inline-block; width: 100%; text-align: center;
+      background: linear-gradient(135deg, var(--acc), #059669); color: #03150e;
+      font-weight: 800; font-size: 16px; padding: 16px 20px; border-radius: 12px;
+      border: none; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { filter: brightness(1.07); }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+    @media (max-width: 560px) { .grid3 { grid-template-columns: 1fr; } }
+    .m { background: #0c131f; border: 1px solid var(--bd); border-radius: 12px; padding: 14px; text-align: center; }
+    .m .v { font-size: 22px; font-weight: 900; color: #34d399; }
+    .m .v.red { color: #f87171; }
+    .m .v.warn { color: #fbbf24; }
+    .m .l { font-size: 12px; color: var(--mut); margin-top: 4px; }
+    .box { background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.3); border-radius: 12px; padding: 16px; margin: 16px 0 20px; font-size: 14px; }
+    .box ul { margin: 10px 0 0 18px; color: #d1fae5; }
+    .box li { margin-bottom: 6px; }
+    .hidden { display: none; }
+    .disc { margin-top: 16px; font-size: 12px; color: var(--mut); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="badge">Diagnóstico de Concurseiro • 60 segundos</span>
+      <span id="stepLbl">Início</span>
+    </div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+
+    <div class="card" id="sIntro">
+      <img class="hero-img" src="criativos/antes-depois-concursos.jpg" alt="Caos de PDFs gigantes vs. Mapa Tático 1-7-30d" />
+      <h1>Você estuda horas por dia e, na semana da prova, dá branco ou perde pontos nas pegadinhas?</h1>
+      <p class="lead">Responda 5 perguntas rápidas e descubra seu <strong>Índice de Vazamento de Retenção</strong>, quantos pontos líquidos você está deixando na mesa no Cebraspe/FGV e o plano tático exato para destravar sua nota.</p>
+      <button class="btn" onclick="startQuiz()">Fazer Meu Diagnóstico Gratuito →</button>
+      <p class="disc">100% gratuito · Focado em concurseiros reais (Cebraspe, FGV, FCC e Vunesp).</p>
+    </div>
+
+    <div class="card hidden" id="sQ">
+      <h2 id="qTitle"></h2>
+      <p class="lead" id="qSub"></p>
+      <div class="opts" id="qOpts"></div>
+    </div>
+
+    <div class="card hidden" id="sRes">
+      <span class="badge" id="rBadge">Perfil calculado</span>
+      <h1 id="rTitle" style="margin-top:12px;"></h1>
+      <p class="lead" id="rLead"></p>
+      <div class="grid3">
+        <div class="m"><div class="v red" id="rRisco">0%</div><div class="l">Perda por Esquecimento</div></div>
+        <div class="m"><div class="v warn" id="rBanca">Cebraspe/FGV</div><div class="l">Banca-Alvo</div></div>
+        <div class="m"><div class="v" id="rGanho">+14 pts</div><div class="l">Potencial de Ganho Líquido</div></div>
+      </div>
+      <div class="box">
+        <strong>Seu plano tático recomendado (sem abandonar seu cursinho):</strong>
+        <ul id="rBullets"></ul>
+      </div>
+      <a id="ctaBtn" class="btn" href="oferta.html">Ver Meu Sistema Mapas Táticos + App 6 Abas (R$ 67 único) →</a>
+      <p class="disc">Pagamento único · Acesso vitalício · 7 dias de garantia incondicional.</p>
+    </div>
+  </div>
+
+  <script>
+    const qs = [
+      {
+        t: "1. Qual banca mais assombra o seu próximo edital?",
+        s: "Cada banca exige uma calibração diferente de revisão e estratégia de chute.",
+        o: [
+          { txt: "Cebraspe / Cespe (1 errada anula 1 certa)", pts: 22, banca: "Cebraspe" },
+          { txt: "FGV (textos longos, casos práticos e português pesado)", pts: 22, banca: "FGV" },
+          { txt: "FCC / Vunesp / Outras bancas de múltipla escolha", pts: 16, banca: "FCC/Vunesp" },
+          { txt: "Ainda vou definir o edital, mas quero base forte", pts: 14, banca: "Multi-Banca" }
+        ]
+      },
+      {
+        t: "2. Como você revisa o conteúdo que estudou há 2 semanas?",
+        s: "Sem revisão espaçada 1-7-30d, a curva de esquecimento apaga até 70% em 14 dias.",
+        o: [
+          { txt: "Quase nunca consigo revisar — fico preso tentando fechar os PDFs gigantes", pts: 25 },
+          { txt: "Releio meus grifos quando dá tempo, sem calendário fixo", pts: 18 },
+          { txt: "Faço questões soltas, mas não controlo o que errei", pts: 14 },
+          { txt: "Sigo revisão 24h/7d/30d com caderno de erros", pts: 5 }
+        ]
+      },
+      {
+        t: "3. Quanto tempo líquido você tem por dia para estudar?",
+        s: "Quem trabalha ou tem família precisa de filtro cirúrgico de peso de edital.",
+        o: [
+          { txt: "1h a 2h por dia (rotina corrida / trabalho)", pts: 20 },
+          { txt: "3h a 4h por dia", pts: 14 },
+          { txt: "5h+ por dia, mas sinto que rendo pouco", pts: 16 }
+        ]
+      },
+      {
+        t: "4. O que mais derruba sua nota nos simulados hoje?",
+        s: "Identifique o maior vazamento de pontos.",
+        o: [
+          { txt: "Cair em pegadinhas de 'sempre/nunca/exclusivamente' e perder pontos líquidos", pts: 20 },
+          { txt: "Esquecer prazos, exceções e jurisprudência na hora H", pts: 20 },
+          { txt: "Travar na Redação Discursiva e perder tempo demais", pts: 18 },
+          { txt: "Desorganização: estudar demais o que cai pouco no edital", pts: 18 }
+        ]
+      }
+    ];
+
+    let idx = 0, score = 0, banca = "Cebraspe/FGV";
+
+    function startQuiz() {
+      document.getElementById('sIntro').classList.add('hidden');
+      document.getElementById('sQ').classList.remove('hidden');
+      render();
+    }
+
+    function render() {
+      const q = qs[idx];
+      document.getElementById('fill').style.width = Math.round(((idx + 1) / (qs.length + 1)) * 100) + '%';
+      document.getElementById('stepLbl').textContent = `Pergunta ${idx + 1} de ${qs.length}`;
+      document.getElementById('qTitle').textContent = q.t;
+      document.getElementById('qSub').textContent = q.s;
+      const box = document.getElementById('qOpts');
+      box.innerHTML = '';
+      q.o.forEach(op => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.innerHTML = `<span>${op.txt}</span><span style="color:#34d399;font-weight:800;">→</span>`;
+        b.onclick = () => {
+          score += op.pts;
+          if (op.banca) banca = op.banca;
+          idx++;
+          if (idx < qs.length) render();
+          else showRes();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function showRes() {
+      document.getElementById('sQ').classList.add('hidden');
+      document.getElementById('sRes').classList.remove('hidden');
+      document.getElementById('fill').style.width = '100%';
+      document.getElementById('stepLbl').textContent = 'Diagnóstico pronto';
+
+      const perda = Math.min(82, Math.max(28, score));
+      const ganho = Math.round(perda / 5);
+      document.getElementById('rRisco').textContent = perda + '%';
+      document.getElementById('rBanca').textContent = banca;
+      document.getElementById('rGanho').textContent = `+${ganho} pts`;
+
+      const perfil = perda >= 65 ? 'Risco Alto de Branco & Pegadinhas' : 'Vazamento Moderado de Revisão';
+      document.getElementById('rBadge').textContent = perfil;
+      document.getElementById('rTitle').textContent = `Seu estudo para ${banca} está vazando até ${perda}% de retenção por falta de revisão tática.`;
+      document.getElementById('rLead').textContent = `Você não precisa comprar outro cursinho de 12.000 páginas. Precisa calibrar peso do edital, automatizar revisão 1-7-30d e blindar seus erros recorrentes.`;
+
+      document.getElementById('rBullets').innerHTML = [
+        `Usar a <strong>Calculadora de Peso do Edital</strong> para focar 80% das horas nas matérias que realmente decidem ${banca}.`,
+        `Ativar o <strong>Calendário de Revisão 24h / 7d / 30d</strong> com alerta automático de vencimento no Portal App offline.`,
+        `Simular sua margem de chute no <strong>Simulador Líquido ${banca}</strong> e alimentar seu <strong>Caderno Ativo de Erros</strong>.`
+      ].map(x => `<li>${x}</li>`).join('');
+
+      document.getElementById('ctaBtn').href = `oferta.html?perda=${perda}&banca=${encodeURIComponent(banca)}&perfil=${encodeURIComponent(perfil)}`;
+    }
+  </script>
+</body>
+</html>
